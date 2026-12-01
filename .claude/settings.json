@@ -44,7 +44,21 @@
     "failIfUnavailable": true,
     "filesystem": {
       "allowRead": [
+        "~/.cache/go",
+        "~/.cache/go-build",
+        "~/.local/share/go",
         "~/Pictures/Screenshots"
+      ],
+      "allowWrite": [
+        "~/.cache/go",
+        "~/.cache/go-build"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "proxy.golang.org",
+        "storage.googleapis.com",
+        "sum.golang.org"
       ]
     }
   },
