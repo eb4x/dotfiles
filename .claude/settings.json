@@ -37,8 +37,9 @@
     "autoAllowBashIfSandboxed": true,
     "enabled": true,
     "excludedCommands": [
-      "git *",
-      "gh *"
+      "flatpak *",
+      "gh *",
+      "git *"
     ],
     "failIfUnavailable": true,
     "filesystem": {
