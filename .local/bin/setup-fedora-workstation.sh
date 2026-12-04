@@ -257,12 +257,22 @@ if nmcli connection show skynet &> /dev/null; then
   fi
 fi
 
-pipx install sshuttle
+# Pinned for the dual-stack --listen fix (sshuttle PR #1261), merged after 2.0.0
+pipx install git+https://github.com/sshuttle/sshuttle@3db9616f3226217fcefe13510f0230e303ad9538
 
+sudoers_file=$(mktemp)
 sshuttle --sudoers-no-modify | \
   grep -v -E '^\s*$|^#' | \
-  sed -E 's/SSHUTTLE\w+/SSHUTTLE/g' | \
-  sudo tee /etc/sudoers.d/sshuttle.conf > /dev/null
+  sed -E 's/SSHUTTLE\w+/SSHUTTLE/g' > "$sudoers_file"
+visudo -cf "$sudoers_file" && \
+  sudo install -m 0440 -o root -g root "$sudoers_file" /etc/sudoers.d/sshuttle
+rm -f "$sudoers_file"
+
+# sshuttle listens on 0.0.0.0:12300 so libvirt VMs can use the tunnel;
+# limit its exposure on the FedoraWorkstation zone
+sudo firewall-cmd --permanent --zone=FedoraWorkstation \
+  --add-rich-rule='rule priority="-1" port port="12300" protocol="tcp" reject'
+sudo firewall-cmd --reload
 
 # --- Desktop / GNOME ---------------------------------------------------------
 

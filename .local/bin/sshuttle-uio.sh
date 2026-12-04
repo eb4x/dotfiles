@@ -8,4 +8,5 @@ fi
 
 sshuttle --daemon \
   --pidfile ${HOME}/sshuttle-uio.pid \
+  --listen '0.0.0.0:12300,[::1]:12300' \
   --remote login.uio.no $CIDRs
