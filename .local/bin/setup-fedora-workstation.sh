@@ -90,9 +90,8 @@ sudo dnf install -y \
   bubblewrap \
   socat
 
-# Installs to ~/.local/share/claude/versions/ behind a ~/.local/bin/claude shim
-# and self-updates from there, so this only ever runs on a fresh machine.
-if [ ! -x "$HOME/.local/bin/claude" ]; then
+# The only x64 build of claude needs AVX2, and dies on SIGILL without it.
+if [ ! -x "$HOME/.local/bin/claude" ] && grep -qw avx2 /proc/cpuinfo; then
   curl -fsSL https://claude.ai/install.sh | bash
 fi
 
