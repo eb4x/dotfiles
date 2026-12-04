@@ -1,8 +1,7 @@
 # Bash in the sandbox
 
-Bash runs in bubblewrap: it writes only to the working directory, the
-session's additionalDirectories and `$TMPDIR`, and reads nothing else
-under `/home`; the proxy refuses hosts outside the allowlist. That is the
+Bash runs in bubblewrap, with the read, write and network limits the
+session's sandbox section lists. That is the
 boundary, not an error to retry: report the path or host and ask the user
 for `/add-dir` or the allowlist. "No such file" under `/home` may mean
 hidden, not absent: let the user check with `!`.
@@ -14,8 +13,8 @@ or `$(…)` or a backtick even when quoted, sandboxes the call or prompts.
 Instead, `cd /abs/path` in its own call first, and pass messages from a file
 (`-F`, gh `--body-file`) or, when plain and short, `-m`. A subagent's `cd`
 does not persist: there `git -C` still reads, and it hands commits outside its
-cwd back to the caller. A `git config` write works only as such a plain call:
-sandboxed it fails with EBUSY, the config files being read-only mounts.
+cwd back to the caller. A `git config` write must also be a plain call;
+sandboxed calls fail with EBUSY, because the config files are mounted read-only.
 
 Commit messages: every line at most 72 columns, subject included, except a
 URL, trailer or quoted output, which stay whole. git does not wrap `-m`, so
