@@ -47,11 +47,19 @@ declare -A uuid_host=(
   [25922b64-21a1-3b4b-886c-70106fc66f10]="eden"
   [4c4c4544-0051-3810-8036-b9c04f5a5831]="lee"
   [30be1077-acee-47dc-ba5f-785287a8684c]="lizzie"
+  [e0dc56bf-8dfe-d511-8100-001d60638836]="mj"
 )
 
 declare -A host_disks=(
   [lee]="/dev/disk/by-path/00.0-sas-exp0x500056b36789abff-phy10-lun-0"
   [lizzie]="/dev/disk/by-path/pci-0000:00:0e.0-pci-10000:e1:00.0-nvme-1 /dev/disk/by-path/pci-0000:00:0e.0-pci-10000:e2:00.0-nvme-1 /dev/disk/by-path/pci-0000:00:0e.0-pci-10000:e2:00.0-nvme-1-part1"
+  [mj]="/dev/disk/by-path/pci-0000:00:1f.2-ata-1 /dev/disk/by-path/pci-0000:00:1f.2-ata-2 /dev/disk/by-path/pci-0000:00:1f.2-ata-2-part1"
+)
+
+declare -A host_args=(
+  # The BIOS's ACPI tables claim the SMBus I/O range, which keeps
+  # i801_smbus and gpio_ich, and with them the sensors, from loading.
+  [mj]="acpi_enforce_resources=lax"
 )
 
 host="${uuid_host[$(dmidecode -s system-uuid)]:-unknown}"
@@ -64,7 +72,7 @@ if grep -qw inst.keephome /proc/cmdline; then
   ((clearpart_count -= 1)) # If we're keeping home, we keed the partition layout on that disk
 fi
 
-echo "bootloader --append=\"mitigations=off\"" > /tmp/partitioning.ks
+echo "bootloader --append=\"mitigations=off${host_args[$host]:+ ${host_args[$host]}}\"" > /tmp/partitioning.ks
 case "$host" in
   lee)
     cat << EOF >> /tmp/partitioning.ks
@@ -73,12 +81,16 @@ clearpart --drives=${disks[0]} --all --initlabel
 autopart
 EOF
     ;;
-  lizzie)
+  lizzie|mj)
     (IFS=','; echo "ignoredisk --only-use=${disks[*]:0:${disk_count}}" >> /tmp/partitioning.ks)
     (IFS=','; echo "clearpart --drives=${disks[*]:0:${clearpart_count}} --all --initlabel" >> /tmp/partitioning.ks)
 
+    if [ -d /sys/firmware/efi ]; then
+      echo "part /boot/efi --ondisk=${disks[0]} --fstype=\"efi\" --size=1024 --label=uefi --fsoptions=\"umask=0077,shortname=winnt\"" >> /tmp/partitioning.ks
+    else
+      echo "part biosboot --ondisk=${disks[0]} --fstype=\"biosboot\" --size=1" >> /tmp/partitioning.ks
+    fi
     cat << EOF >> /tmp/partitioning.ks
-part /boot/efi --ondisk=${disks[0]} --fstype="efi" --size=1024 --label=uefi --fsoptions="umask=0077,shortname=winnt"
 part /boot --ondisk=${disks[0]} --fstype="ext4" --size=1024 --label=boot --fsoptions="defaults,discard"
 part /     --ondisk=${disks[0]} --fstype="xfs"  --grow      --label=root --fsoptions="defaults,discard,noatime"
 EOF
@@ -104,14 +116,14 @@ case "$host" in
 @^server-product-environment
 EOF
     ;;
-  mj) # experimental
-    cat << 'EOF' >> /tmp/packages.ks
-@^sway-desktop-environment
-#@swaywm
-#@swaywm-extended
-#sway-config-fedora
-EOF
-    ;;
+#  mj) # experimental
+#    cat << 'EOF' >> /tmp/packages.ks
+#@^sway-desktop-environment
+##@swaywm
+##@swaywm-extended
+##sway-config-fedora
+#EOF
+#    ;;
   *)
     cat << 'EOF' >> /tmp/packages.ks
 @^workstation-product-environment
