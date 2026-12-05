@@ -1,0 +1,2 @@
+# Winbond W83627DHG Super IO hardware monitoring
+HWMON_MODULES="w83627ehf"
