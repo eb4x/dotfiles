@@ -83,6 +83,20 @@ sudo dnf install -y \
   python3-netaddr \
   python3-winrm
 
+# Pinned for the nested module path fix (lola PR #252), merged after 0.7.1
+pipx install git+https://github.com/LobsterTrap/lola@53b3687975b373c856fc67b9a8f18c395c76fca4
+
+# ai-forge skills for Ansible collections, cached in ~/.lola/modules.
+for m in ansible-collection-sdlc ansible-collection-standards ansible-role; do
+  [ -d "$HOME/.lola/modules/$m" ] ||
+    lola mod add https://github.com/ansible-community/ai-forge.git -n "$m" --module-content "$m/module"
+done
+# To keep the cache up to date:
+#   lola mod update                        # re-fetch ai-forge main into ~/.lola/modules
+# In a collection repo (for community.zabbix, the bare root):
+#   lola install <module> -a claude-code   # once per module: skills, commands, CLAUDE.md guide
+#   lola update                            # copy the cache into .lola/, regenerate .claude/ and CLAUDE.md
+
 pipx install pre-commit
 
 # Install claude sandbox dependencies
