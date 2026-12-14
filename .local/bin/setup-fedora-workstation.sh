@@ -249,6 +249,12 @@ sudo tee /etc/systemd/resolved.conf.d/override.conf > /dev/null <<EOF
 DNSStubListener=no
 EOF
 
+# Bridge lizzie's wired NIC, so VMs can sit on the LAN.
+if [[ $host == "lizzie" ]] && ! nmcli connection show br-eno1 &> /dev/null; then
+  sudo nmcli connection add type bridge con-name br-eno1 ifname br-eno1 bridge.stp no
+  sudo nmcli connection modify eno1 connection.master br-eno1 connection.slave-type bridge
+fi
+
 # Add additional routes for home-networking. `nmcli connection modify` only
 # rewrites the stored profile, so nothing here disturbs the running connection.
 if nmcli connection show skynet &> /dev/null; then
@@ -256,7 +262,7 @@ if nmcli connection show skynet &> /dev/null; then
   sudo nmcli connection modify skynet 802-11-wireless.mac-address-randomization never
 
   if [[ $host == "lizzie" ]]; then
-    sudo nmcli connection modify eno1 ipv4.ignore-auto-routes yes
+    sudo nmcli connection modify br-eno1 ipv4.ignore-auto-routes yes
     sudo nmcli connection modify skynet ipv4.ignore-auto-routes yes
     sudo nmcli connection modify skynet +ipv4.routes "0.0.0.0/0 192.168.140.1"
   fi
