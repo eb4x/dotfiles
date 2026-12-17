@@ -93,24 +93,19 @@ ensure_tracking() {
 }
 
 # check_behind <bare> <pkg> <branch> [<upstream-branch>]: warn when origin
-# or upstream has commits our branch lacks. Against origin, a diverged branch
-# whose missing commits all have patch-equivalents on it (git cherry) was
-# rebased onto upstream: force-push it. Anything else is work we lack.
+# or upstream has commits our branch lacks. A branch that has diverged from
+# origin is only reported: an unpublished rebase and work missing from the
+# branch look alike, so inspect it before pushing.
 check_behind() {
   local bare=$1 pkg=$2 branch=$3 ub=${4:-}
-  local n m u
+  local n m
   if has_ref "$bare" "refs/remotes/origin/$branch"; then
     n=$(git --git-dir="$bare" rev-list --count "$branch..origin/$branch")
     m=$(git --git-dir="$bare" rev-list --count "origin/$branch..$branch")
     if [ "$n" != 0 ] && [ "$m" = 0 ]; then
       echo "warning: $pkg/$branch is $n commit(s) behind origin/$branch -- pull --rebase it" >&2
     elif [ "$n" != 0 ]; then
-      u=$(git --git-dir="$bare" cherry "$branch" "origin/$branch" | grep -c '^+' || true)
-      if [ "$u" = 0 ]; then
-        echo "warning: $pkg/$branch was rebased (origin's $n commit(s) are all on the branch) -- force-push it" >&2
-      else
-        echo "warning: origin/$branch has $u commit(s) not on $pkg/$branch -- pull --rebase (do NOT force-push)" >&2
-      fi
+      echo "warning: $pkg/$branch has diverged from origin/$branch ($n behind, $m ahead) -- inspect before pushing: git --git-dir=$bare log --oneline --left-right --cherry-mark $branch...origin/$branch" >&2
     fi
   fi
   [ -n "$ub" ] && has_ref "$bare" "refs/remotes/upstream/$ub" || return 0
