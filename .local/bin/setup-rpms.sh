@@ -83,12 +83,37 @@ add_worktree() {
   fi
 }
 
-# check_behind <bare> <pkg> <branch> [<upstream-branch>]: warn when upstream
-# has commits our branch lacks (time to rebase).
+# ensure_tracking <bare> <branch>: once origin has the branch, track it.
+# add_worktree only sets tracking when it creates the branch from origin.
+ensure_tracking() {
+  local bare=$1 branch=$2
+  has_ref "$bare" "refs/remotes/origin/$branch" || return 0
+  git --git-dir="$bare" config --get "branch.$branch.remote" >/dev/null && return 0
+  git --git-dir="$bare" branch -q --set-upstream-to="origin/$branch" "$branch"
+}
+
+# check_behind <bare> <pkg> <branch> [<upstream-branch>]: warn when origin
+# or upstream has commits our branch lacks. Against origin, a diverged branch
+# whose missing commits all have patch-equivalents on it (git cherry) was
+# rebased onto upstream: force-push it. Anything else is work we lack.
 check_behind() {
   local bare=$1 pkg=$2 branch=$3 ub=${4:-}
+  local n m u
+  if has_ref "$bare" "refs/remotes/origin/$branch"; then
+    n=$(git --git-dir="$bare" rev-list --count "$branch..origin/$branch")
+    m=$(git --git-dir="$bare" rev-list --count "origin/$branch..$branch")
+    if [ "$n" != 0 ] && [ "$m" = 0 ]; then
+      echo "warning: $pkg/$branch is $n commit(s) behind origin/$branch -- pull --rebase it" >&2
+    elif [ "$n" != 0 ]; then
+      u=$(git --git-dir="$bare" cherry "$branch" "origin/$branch" | grep -c '^+' || true)
+      if [ "$u" = 0 ]; then
+        echo "warning: $pkg/$branch was rebased (origin's $n commit(s) are all on the branch) -- force-push it" >&2
+      else
+        echo "warning: origin/$branch has $u commit(s) not on $pkg/$branch -- pull --rebase (do NOT force-push)" >&2
+      fi
+    fi
+  fi
   [ -n "$ub" ] && has_ref "$bare" "refs/remotes/upstream/$ub" || return 0
-  local n
   n=$(git --git-dir="$bare" rev-list --count "$branch..upstream/$ub")
   if [ "$n" != 0 ]; then
     echo "warning: $pkg/$branch is $n commit(s) behind upstream/$ub -- rebase it" >&2
@@ -240,9 +265,11 @@ setup_package() {
   fi
 
   add_worktree "$bare" "$RPMS_DIR/$pkg/rawhide" rawhide "$devel"
+  ensure_tracking "$bare" rawhide
   check_behind "$bare" "$pkg" rawhide "$devel"
   for branch in "${release_branches[@]}"; do
     add_worktree "$bare" "$RPMS_DIR/$pkg/$branch" "$branch" "${devel:+$branch}"
+    ensure_tracking "$bare" "$branch"
     check_behind "$bare" "$pkg" "$branch" "${devel:+$branch}"
   done
 }
