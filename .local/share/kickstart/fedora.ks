@@ -147,6 +147,7 @@ case "$host" in
 -PackageKit
 -PackageKit-command-not-found
 -firefox
+-ibus-typing-booster
 nemo
 EOF
     ;;
