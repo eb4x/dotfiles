@@ -137,9 +137,10 @@ ffmpeg=(
 
 # ebbex/fwupd: Fedora's fwupd plus our patch series (intel-gsc Arc DG2 / A770,
 # genesys), developed in ~/src/fwupd. No Copr deps: plain fedora-<rel>-x86_64
-# mock roots.
+# mock roots. coreboot-utils is retired in Fedora; we maintain it here.
 fwupd=(
   fwupd:fedora
+  coreboot-utils:fedora
 )
 
 # ebbex/gnome. No Copr deps: plain fedora-<rel>-x86_64 mock roots.
