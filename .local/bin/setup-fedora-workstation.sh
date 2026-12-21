@@ -121,13 +121,6 @@ if [ ! -x "$HOME/.docker/cli-plugins/docker-compose" ]; then
   compose_version=$(curl -sL https://api.github.com/repos/docker/compose/releases/latest | jq -r '.tag_name')
   curl -fL --progress-bar "https://github.com/docker/compose/releases/download/${compose_version}/docker-compose-linux-x86_64" -o "$HOME/.docker/cli-plugins/docker-compose"
   chmod +x "$HOME/.docker/cli-plugins/docker-compose"
-
-  # Disable podman-compose warnings
-  mkdir -p "$HOME/.config/containers/containers.conf.d"
-  tee "$HOME/.config/containers/containers.conf.d/docker-compose.conf" > /dev/null <<EOF
-[engine]
-compose_warning_logs = false
-EOF
 fi
 
 if [ ! -x "$HOME/.local/bin/helm" ]; then
