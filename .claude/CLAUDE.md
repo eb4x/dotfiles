@@ -47,17 +47,16 @@ changes, untracked or ignored files, unpushed commits, remote history
 
 # Bare repos with worktrees
 
-Many of my repos are bare, with worktrees beneath (`<repo>/master/`,
-`<repo>/<branch>/`). When a session starts at the bare root:
+Many of my repos are bare, with worktrees beneath (`<repo>/<branch>/`). When
+a session starts at the bare root:
 
-- Agent/tooling files (`CLAUDE.md`, `.claude/`, notes, scratch files) go in the
-  bare root, never in a worktree. Use absolute paths for them: the working
-  directory can be switched into a worktree mid-session.
-- Source edits, builds, tests and `git` for a branch run in its worktree. A
-  `CLAUDE.md` committed in the repo counts as source: change it only for what
-  belongs in the repo.
-- To add a worktree, `cd` to the bare root, then give a relative path:
-  `git worktree add <branch> <branch>` (`-b <branch> <branch>` if new).
-- If a bare clone has no fetch refspec (no `origin/<branch>`), set
-  `remote.origin.fetch` to `+refs/heads/*:refs/remotes/origin/*`, then
-  `git fetch origin`.
+- Agent files (`CLAUDE.md`, `.claude/`, notes) go in the bare root, never in
+  a worktree. Write them by full path (`/home/…/<repo>/CLAUDE.md`), because
+  the working directory can switch to a worktree mid-session. A `CLAUDE.md`
+  committed in the repo belongs to the project, so keep your own notes out
+  of it.
+- To add a worktree, run `git worktree add <branch> <branch>` from the bare
+  root, or `git worktree add -b <branch> <branch>` if the branch is new. Keep
+  the path relative.
+- If a bare clone has no fetch refspec, set `remote.origin.fetch` to
+  `+refs/heads/*:refs/remotes/origin/*`, then `git fetch origin`.
