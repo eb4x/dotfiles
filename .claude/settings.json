@@ -1,15 +1,51 @@
 {
-  "advisorModel": "claude-fable-5-2",
   "attribution": {
     "sessionUrl": false
   },
-  "autoMemoryEnabled": false,
-  "awaySummaryEnabled": false,
-  "claudeMdExcludes": [
-    "**/src/dotfiles/.claude/CLAUDE.md"
-  ],
-  "editorMode": "vim",
+  "permissions": {
+    "allow": [
+      "Bash(git *)"
+    ],
+    "deny": [
+      "Edit(~/Pictures/Screenshots/**)"
+    ],
+    "defaultMode": "acceptEdits",
+    "blockReadsOutsideWorkingDirectories": true,
+    "additionalDirectories": [
+      "~/Pictures/Screenshots"
+    ]
+  },
   "model": "claude-opus-5-5",
+  "outputStyle": "Concise",
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "network": {
+      "allowedDomains": [
+        "proxy.golang.org",
+        "storage.googleapis.com",
+        "sum.golang.org"
+      ]
+    },
+    "filesystem": {
+      "allowWrite": [
+        "~/.cache/go",
+        "~/.cache/go-build"
+      ],
+      "allowRead": [
+        "~/.cache/go",
+        "~/.cache/go-build",
+        "~/.local/share/go",
+        "~/Pictures/Screenshots"
+      ]
+    },
+    "excludedCommands": [
+      "flatpak *",
+      "gh *",
+      "git *"
+    ]
+  },
   "modelSettings": {
     "claude-fable-5-2": {
       "effortLevel": "high"
@@ -18,49 +54,13 @@
       "effortLevel": "high"
     }
   },
-  "outputStyle": "Concise",
-  "permissions": {
-    "additionalDirectories": [
-      "~/Pictures/Screenshots"
-    ],
-    "allow": [
-      "Bash(git *)"
-    ],
-    "blockReadsOutsideWorkingDirectories": true,
-    "defaultMode": "acceptEdits",
-    "deny": [
-      "Edit(~/Pictures/Screenshots/**)"
-    ]
-  },
-  "remoteControlAtStartup": true,
-  "sandbox": {
-    "autoAllowBashIfSandboxed": true,
-    "enabled": true,
-    "excludedCommands": [
-      "flatpak *",
-      "gh *",
-      "git *"
-    ],
-    "failIfUnavailable": true,
-    "filesystem": {
-      "allowRead": [
-        "~/.cache/go",
-        "~/.cache/go-build",
-        "~/.local/share/go",
-        "~/Pictures/Screenshots"
-      ],
-      "allowWrite": [
-        "~/.cache/go",
-        "~/.cache/go-build"
-      ]
-    },
-    "network": {
-      "allowedDomains": [
-        "proxy.golang.org",
-        "storage.googleapis.com",
-        "sum.golang.org"
-      ]
-    }
-  },
-  "theme": "dark"
+  "advisorModel": "claude-fable-5-2",
+  "awaySummaryEnabled": false,
+  "autoMemoryEnabled": false,
+  "claudeMdExcludes": [
+    "**/src/dotfiles/.claude/CLAUDE.md"
+  ],
+  "theme": "dark",
+  "editorMode": "vim",
+  "remoteControlAtStartup": true
 }
