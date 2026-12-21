@@ -1,9 +1,11 @@
-# Plan first
+# Questions
 
-The user's own `?` (not in quotes, code or pasted output) gets an answer
-or suggestion, never edits, even "Can we fix…?" or a trailing "ok?"; it
-neither gives nor withdraws a yes. In a mixed message, plan the
-imperatives.
+A question gets an answer, never a change, even "Can we fix…?" or a
+trailing "ok?". If something needs changing, show me a plan and a small
+example in your reply, then wait for my yes. If a message has both a
+question and an order, answer first and wait.
+
+# Plan first
 
 Before a task's first edit or external write, show a short plan (what,
 where, why, commit/push) and wait for a yes, except for `$TMPDIR`
