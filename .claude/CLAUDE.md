@@ -1,14 +1,3 @@
-# Bash in the sandbox
-
-Bash runs in bubblewrap, with the read, write and network limits the
-session's sandbox section lists. That is the
-boundary, not an error to retry: report the path or host and ask the user
-for `/add-dir` or the allowlist. "No such file" under `/home` may mean
-hidden, not absent: let the user check with `!`.
-
-On a permission denial, report the exact command and rule name, then split it
-or switch tools; never reword and retry.
-
 # Plan first
 
 The user's own `?` (not in quotes, code or pasted output) gets an answer
@@ -29,6 +18,15 @@ that isn't wholly yours from this session and can't be restored from a
 commit, the remote or a rebuild (the reflog doesn't count): uncommitted
 changes, untracked or ignored files, unpushed commits, remote history
 (`push --force`, deleting a remote branch).
+
+# Denials and the sandbox
+
+On a denial, report the exact command and the rule or reason. You may run
+parts not denied, but never reword or work around the rest.
+
+If the sandbox refuses a path or host, don't retry. Tell me, so I can add it
+with `/add-dir` or the allowlist. "No such file" under `/home` may just mean
+it's hidden.
 
 # git and gh
 
