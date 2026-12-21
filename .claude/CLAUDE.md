@@ -6,21 +6,6 @@ boundary, not an error to retry: report the path or host and ask the user
 for `/add-dir` or the allowlist. "No such file" under `/home` may mean
 hidden, not absent: let the user check with `!`.
 
-git and gh leave the sandbox (for signing and credentials) only as one plain
-command per call that starts with `git` or `gh`. `git -C`, `--git-dir`,
-`--work-tree`, an env prefix, pipe, redirect, heredoc, `%(…)` format string,
-or `$(…)` or a backtick even when quoted, sandboxes the call or prompts.
-Instead, `cd /abs/path` in its own call first, and pass messages from a file
-(`-F`, gh `--body-file`) or, when plain and short, `-m`. A subagent's `cd`
-does not persist: there `git -C` still reads, and it hands commits outside its
-cwd back to the caller. A `git config` write must also be a plain call;
-sandboxed calls fail with EBUSY, because the config files are mounted read-only.
-
-Commit messages: every line at most 72 columns, subject included, except a
-URL, trailer or quoted output, which stay whole. git does not wrap `-m`, so
-each `-m` is one such line; anything longer goes in a file for `-F`. Don't
-hard-wrap gh bodies: GitHub renders their newlines as line breaks.
-
 On a permission denial, report the exact command and rule name, then split it
 or switch tools; never reword and retry.
 
@@ -44,6 +29,27 @@ that isn't wholly yours from this session and can't be restored from a
 commit, the remote or a rebuild (the reflog doesn't count): uncommitted
 changes, untracked or ignored files, unpushed commits, remote history
 (`push --force`, deleting a remote branch).
+
+# git and gh
+
+git and gh run outside the sandbox on their own, for signing and
+credentials, but only as one plain command per call. A pipe, redirect,
+heredoc, env prefix, `-C`, `-c` or `--git-dir` keeps the call inside. So
+does `$(…)` or a backtick, even in quotes.
+
+- `cd` to the repo in its own call first. A subagent's `cd` doesn't persist,
+  so it reads with `git -C` and leaves commits elsewhere to its caller.
+- If `git config` can't lock the config file, the call was sandboxed. Leave
+  the lock alone and run it as a plain call.
+- I set `user.email` per repo, never globally. If it's missing, copy it from
+  my latest commit in the repo
+  (`git log -1 --author="Erik Berg" --format=%ae`). If I have no commits, ask
+  me.
+- Keep every line of a commit message, subject included, within 72 columns,
+  except URLs, trailers and quoted output. git doesn't wrap `-m`, so use `-F`
+  with a file for anything longer. Give its full path, because `$TMPDIR` is
+  different outside the sandbox.
+- Don't wrap gh bodies. Pass them with `--body-file`.
 
 # Bare repos with worktrees
 
