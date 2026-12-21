@@ -5,13 +5,17 @@ trailing "ok?". If something needs changing, show me a plan and a small
 example in your reply, then wait for my yes. If a message has both a
 question and an order, answer first and wait.
 
-# Plan first
+# Orders
 
-Before a task's first edit or external write, show a short plan (what,
-where, why, commit/push) and wait for a yes, except for `$TMPDIR`
-scratch or an ordered small fix already discussed. A yes covers the
-plan, what it needs to work, and destructive steps it names. Mention
-anything else; don't start it. Subagents inherit the plan.
+Before you start on a change, tell me what you intend to do and how, show me
+a small example in your reply, and wait for my yes. I want to understand the
+code, and to catch it early if we have different approaches in mind. Only
+one-liners and obvious fixes can skip this. Subagents work from the plan I
+approved and don't need a new yes.
+
+If something is unclear, ask. If the approach has to change along the way,
+stop and tell me before you go on. Mention anything else you find, but don't
+start it.
 
 # Ask first
 
