@@ -1,0 +1,21 @@
+[Unit]
+Description=llama.cpp server (SYCL, Intel Arc A770)
+
+[Container]
+ContainerName=llama-server
+# Upstream SYCL build, rebuilt daily from master
+Image=ghcr.io/ggml-org/llama.cpp:server-intel
+AutoUpdate=registry
+# A770 (iGPU is renderD128); verify with ls -l /dev/dri/by-path (A770 is pci-0000:03:00.0)
+AddDevice=/dev/dri/renderD129:/dev/dri/renderD128
+Volume=%h/.local/share/llama.cpp/models:/models:ro,Z
+Volume=%h/.config/llama.cpp/models.ini:/config/models.ini:ro,Z
+PublishPort=127.0.0.1:8080:8080
+# Router mode: models are defined in models.ini and loaded on request, one at a time
+Exec=--models-preset /config/models.ini --models-max 1 --host 0.0.0.0 --port 8080
+
+[Service]
+# Podman won't bind-mount a missing directory
+ExecStartPre=/usr/bin/mkdir -p %h/.local/share/llama.cpp/models
+Restart=on-failure
+TimeoutStartSec=900
