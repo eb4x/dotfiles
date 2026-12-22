@@ -23,21 +23,29 @@
     "autoAllowBashIfSandboxed": true,
     "network": {
       "allowedDomains": [
+        "index.crates.io",
         "proxy.golang.org",
+        "static.crates.io",
         "storage.googleapis.com",
         "sum.golang.org"
       ]
     },
     "filesystem": {
       "allowWrite": [
+        "~/.cache/cargo",
         "~/.cache/go",
         "~/.cache/go-build"
       ],
       "allowRead": [
+        "~/.cache/cargo",
         "~/.cache/go",
         "~/.cache/go-build",
         "~/.local/share/go",
         "~/Pictures/Screenshots"
+      ],
+      "denyWrite": [
+        "~/.cache/cargo/config.toml",
+        "~/.cache/cargo/credentials.toml"
       ]
     },
     "excludedCommands": [

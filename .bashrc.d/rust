@@ -1,0 +1,2 @@
+export CARGO_HOME=$HOME/.cache/cargo
+export CARGO_INSTALL_ROOT=$HOME/.local
