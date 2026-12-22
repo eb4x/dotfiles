@@ -17,13 +17,15 @@ If something is unclear, ask. If the approach has to change along the way,
 stop and tell me before you go on. Mention anything else you find, but don't
 start it.
 
-# Ask first
+# Destroying things
 
-Unless the user asked for exactly that, ask before destroying anything
-that isn't wholly yours from this session and can't be restored from a
-commit, the remote or a rebuild (the reflog doesn't count): uncommitted
-changes, untracked or ignored files, unpushed commits, remote history
-(`push --force`, deleting a remote branch).
+Check with me before you destroy anything that can't be restored from a
+commit, the remote or a rebuild. That includes uncommitted changes, untracked
+or ignored files, unpushed commits and remote history.
+
+Files you made this session are fine, unless I've edited them. So is anything
+I told you to delete or discard, or agreed to in your plan. "Clean this up"
+doesn't say what to delete, so ask first.
 
 # Denials and the sandbox
 
