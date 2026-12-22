@@ -1,0 +1,21 @@
+# Downloads the files for one llama.cpp model preset:
+#   systemctl --user start llama-fetch@<preset>
+# where <preset> is a section in ~/.config/llama.cpp/models.ini and
+# ~/.config/llama.cpp/sources/<preset>.env lists its URLs in URLS.
+#
+# Restarting resumes partial files and skips complete ones.
+#
+# curl hands each -o in URLS to the URLs in order, not to the one after it,
+# so a source that renames files lists those URLs first.
+[Unit]
+Description=Fetch llama.cpp model %i
+
+[Service]
+Type=oneshot
+# A model can take days; the oneshot default of 90s would kill it
+TimeoutStartSec=infinity
+EnvironmentFile=%h/.config/llama.cpp/sources/%i.env
+# $URLS unbraced, so systemd splits it into one argument per word
+ExecStart=/usr/bin/curl --fail --location --continue-at - --remote-name-all \
+    --remote-time --no-progress-meter --create-dirs \
+    --output-dir %h/.local/share/llama.cpp/models $URLS
