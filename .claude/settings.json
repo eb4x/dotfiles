@@ -9,7 +9,7 @@
     "deny": [
       "Edit(~/Pictures/Screenshots/**)"
     ],
-    "defaultMode": "acceptEdits",
+    "defaultMode": "auto",
     "blockReadsOutsideWorkingDirectories": true,
     "additionalDirectories": [
       "~/Pictures/Screenshots"
