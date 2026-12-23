@@ -1,0 +1,27 @@
+#!/bin/bash
+# Build dist-git worktrees in mock, in order, stopping at the first failure.
+#
+# usage: fedpkg-buildq ROOT LOGDIR WORKTREE...    (absolute paths)
+# "{rel}" in ROOT becomes the release: rawhide -> rawhide, f45 -> 45.
+root=$1 logdir=$2
+shift 2
+
+for worktree in "$@"; do
+  cd "$worktree" || exit 1
+  branch=$(basename "$worktree")
+  name=$(basename *.spec .spec)
+  started=$(date +%s)
+
+  fedpkg --name "$name" mockbuild --root "${root/\{rel\}/${branch#f}}" \
+    > "$logdir/mock-$name-$branch.log" 2>&1 < /dev/null
+
+  # fedpkg can exit 0 when the build failed, so ask mock's own log instead.
+  # Older builds leave theirs behind; only look at one written by this run.
+  buildlog=$(find "results_$name" -name build.log -newermt "@$started")
+  if [ -n "$buildlog" ] && tail -n 1 "$buildlog" | grep -q "return code was: 0$"; then
+    echo "$worktree OK"
+  else
+    echo "$worktree FAILED"
+    exit 1
+  fi
+done
