@@ -161,6 +161,7 @@ bsdtar
 git-core
 kernel-modules-extra
 pipx
+uv
 EOF
 
 if ! grep -qw inst.norpmfusion /proc/cmdline; then

@@ -72,7 +72,12 @@ sudo dnf install -y \
   neovim \
   pipx \
   python3-devel \
-  ShellCheck
+  ShellCheck \
+  uv
+
+# Managed Pythons go in ~/.local/share/uv/python, with python3.X in ~/.local/bin.
+# Patch releases: uv python upgrade
+uv python install 3.12
 
 # As long as we're administering EL8, there's no point in running newer ansible-core
 pipx install 'ansible-core<2.17'
