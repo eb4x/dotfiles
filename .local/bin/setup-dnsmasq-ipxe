@@ -6,7 +6,7 @@ sudo dnf install -y dnsmasq nginx policycoreutils-python-utils
 tftp_root=/var/lib/tftp
 sudo mkdir -p $tftp_root
 
-# iPXE binaries for the first DHCP round, built by build-ipxe.sh and vendored in
+# iPXE binaries for the first DHCP round, built by build-ipxe and vendored in
 # this repo. Not downloaded here on purpose: boot.ipxe.org tracks git master and
 # rebuilds several times a day, publishing no version, checksum or signature --
 # there is nothing stable to pin a hash against, because the bytes behind a given
@@ -16,7 +16,7 @@ sudo mkdir -p $tftp_root
 # depending on which host it ran on. Vendoring means every machine boots the
 # binary that was built, tested and disassembled.
 #
-# Deployed unconditionally (like the menus below), so `build-ipxe.sh` plus a
+# Deployed unconditionally (like the menus below), so `build-ipxe` plus a
 # `dotfiles pull` is the whole procedure for moving to a newer iPXE.
 ipxe_blobs=~/.local/share/ipxe/blobs
 
@@ -69,7 +69,7 @@ sudo systemctl reload nginx.service
 # happily print whatever dnsmasq sent -- that reads the settings tree live -- but
 # a DEBUG=rootcert build on a real PXE boot reports "ROOTCERT using 1 built-in
 # certificate(s)", the iPXE CA, regardless. The anchors are therefore baked in by
-# build-ipxe.sh via CERT= and TRUST=.
+# build-ipxe via CERT= and TRUST=.
 
 sudo tee /etc/dnsmasq.d/ipxe.conf > /dev/null << EOF
 enable-tftp

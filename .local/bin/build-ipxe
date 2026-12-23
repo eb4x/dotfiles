@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds the iPXE binaries that setup-dnsmasq-ipxe.sh installs, and rewrites the
+# Builds the iPXE binaries that setup-dnsmasq-ipxe installs, and rewrites the
 # vendored copies under .local/share/ipxe/blobs/.
 #
-# Deliberately NOT called from setup-dnsmasq-ipxe.sh. The point of vendoring is
+# Deliberately NOT called from setup-dnsmasq-ipxe. The point of vendoring is
 # that the bytes change only when someone decides they should; this script is
 # that decision, made on purpose and committed as a reviewable diff.
 #

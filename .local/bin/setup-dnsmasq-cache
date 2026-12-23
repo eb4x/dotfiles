@@ -9,7 +9,7 @@ alma_releases=(8 9 10)
 fedora_releases=(43 44)
 
 # The selinux fcontext rule and the nginx config are owned by
-# setup-dnsmasq-ipxe.sh; a bare restorecon here is just insurance.
+# setup-dnsmasq-ipxe; a bare restorecon here is just insurance.
 sudo restorecon -R $tftp_root
 
 # .treeinfo is fetched alongside the images it describes. anaconda reads it to
