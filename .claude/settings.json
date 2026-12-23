@@ -41,6 +41,7 @@
         "~/.cache/go",
         "~/.cache/go-build",
         "~/.local/share/go",
+        "~/.local/share/uv",
         "~/Pictures/Screenshots"
       ],
       "denyWrite": [
