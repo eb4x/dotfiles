@@ -160,7 +160,6 @@ bash-completion
 bsdtar
 git-core
 kernel-modules-extra
-pipx
 uv
 EOF
 
